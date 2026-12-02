@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { AMapMapInstance } from '../../lib/amap/amapTypes'
 import { AMapLoadError, loadAMap } from '../../lib/amap/loadAMap'
 import { toAMapPosition } from '../../lib/geo'
+import type { Location } from '../../types/location'
+import { createMarkerContent } from './markerContent'
 import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, resolveMapStyle } from './mapConfig'
 import type { MapErrorCode, MapViewError, MapViewProps, MapViewState } from './mapTypes'
 
@@ -23,15 +25,113 @@ function hintFor(code: MapErrorCode): string {
   }
 }
 
-export function MapView({ className, onReady, onError }: MapViewProps) {
+/** 同步标记集合：新增缺失标记、移除已删除地点的标记、更新选中样式。 */
+function syncMarkerSet(
+  map: AMapMapInstance,
+  markers: Map<string, AMap.Marker>,
+  locations: Location[],
+  selectedId: string | null,
+  onSelect: (locationId: string) => void,
+): void {
+  const nextIds = new Set(locations.map((location) => location.id))
+  for (const [id, marker] of markers) {
+    if (!nextIds.has(id)) {
+      marker.setMap(null)
+      markers.delete(id)
+    }
+  }
+
+  for (const location of locations) {
+    if (markers.has(location.id)) {
+      continue
+    }
+    const marker = new AMap.Marker({
+      position: toAMapPosition(location.coordinates),
+      anchor: 'center',
+      title: location.name,
+      cursor: 'pointer',
+      content: createMarkerContent(location, location.id === selectedId),
+      zIndex: location.id === selectedId ? 130 : 120,
+    })
+    marker.on('click', () => {
+      onSelect(location.id)
+    })
+    marker.setMap(map)
+    markers.set(location.id, marker)
+  }
+
+  applyMarkerStyles(markers, locations, selectedId)
+}
+
+/** 更新标记选中态：只改内容与层级，不重建标记、不移动地图。 */
+function applyMarkerStyles(
+  markers: Map<string, AMap.Marker>,
+  locations: Location[],
+  selectedId: string | null,
+): void {
+  for (const location of locations) {
+    const marker = markers.get(location.id)
+    if (!marker) {
+      continue
+    }
+    marker.setContent(createMarkerContent(location, location.id === selectedId))
+    marker.setzIndex(location.id === selectedId ? 130 : 120)
+  }
+}
+
+/** 按全部标记调整视野；标记为空时保持当前视野。 */
+function fitMapToMarkers(map: AMapMapInstance, markers: Map<string, AMap.Marker>): void {
+  if (markers.size === 0) {
+    return
+  }
+  map.setFitView([...markers.values()], true, [80, 80, 80, 80])
+}
+
+export function MapView({
+  className,
+  locations,
+  selectedLocationId,
+  onSelectLocation,
+  onMapReady,
+  onMapError,
+}: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const mapRef = useRef<AMapMapInstance | null>(null)
+  const markersRef = useRef<Map<string, AMap.Marker>>(new Map())
   const [state, setState] = useState<MapViewState>({ status: 'loading' })
 
-  // 用 ref 保存最新回调，保证地图生命周期不受父组件重渲染影响。
-  const onReadyRef = useRef(onReady)
-  const onErrorRef = useRef(onError)
-  onReadyRef.current = onReady
-  onErrorRef.current = onError
+  // 用 ref 保存最新 props/状态，保证地图生命周期 effect 只执行一次，
+  // 同时让标记更新逻辑始终能读到最新数据。
+  const stateRef = useRef<MapViewState>(state)
+  stateRef.current = state
+  const locationsRef = useRef(locations)
+  locationsRef.current = locations
+  const selectedIdRef = useRef(selectedLocationId)
+  selectedIdRef.current = selectedLocationId
+  const onSelectRef = useRef(onSelectLocation)
+  onSelectRef.current = onSelectLocation
+  const onMapReadyRef = useRef(onMapReady)
+  onMapReadyRef.current = onMapReady
+  const onMapErrorRef = useRef(onMapError)
+  onMapErrorRef.current = onMapError
+
+  // 地点数据变化：只同步标记（说明书 §3.4），不重建地图。
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || stateRef.current.status !== 'ready') {
+      return
+    }
+    syncMarkerSet(map, markersRef.current, locationsRef.current, selectedIdRef.current, onSelectRef.current)
+    fitMapToMarkers(map, markersRef.current)
+  }, [locations])
+
+  // 选中状态变化：只更新标记样式，不移动地图。
+  useEffect(() => {
+    if (stateRef.current.status !== 'ready') {
+      return
+    }
+    applyMarkerStyles(markersRef.current, locationsRef.current, selectedLocationId)
+  }, [selectedLocationId])
 
   useEffect(() => {
     let disposed = false
@@ -59,13 +159,16 @@ export function MapView({ className, onReady, onError }: MapViewProps) {
           mapOptions.mapStyle = mapStyle
         }
         map = new AMap.Map(container, mapOptions) as AMapMapInstance
+        mapRef.current = map
 
         map.on('complete', () => {
           if (disposed || !map) {
             return
           }
           setState({ status: 'ready' })
-          onReadyRef.current?.(map)
+          syncMarkerSet(map, markersRef.current, locationsRef.current, selectedIdRef.current, onSelectRef.current)
+          fitMapToMarkers(map, markersRef.current)
+          onMapReadyRef.current?.()
         })
 
         // 容器尺寸变化（窗口缩放、布局变化）时同步地图大小。
@@ -77,15 +180,20 @@ export function MapView({ className, onReady, onError }: MapViewProps) {
         }
         const mapError = normalizeMapError(error)
         setState({ status: 'error', error: mapError })
-        onErrorRef.current?.(mapError)
+        onMapErrorRef.current?.(mapError)
       }
     })()
 
     return () => {
       disposed = true
       resizeObserver?.disconnect()
+      for (const marker of markersRef.current.values()) {
+        marker.setMap(null)
+      }
+      markersRef.current.clear()
       map?.destroy()
       map = null
+      mapRef.current = null
     }
   }, [])
 
@@ -107,6 +215,13 @@ export function MapView({ className, onReady, onError }: MapViewProps) {
               {state.status === 'loading'
                 ? '首次加载需要通过互联网获取高德地图 SDK'
                 : hintFor(state.error.code)}
+            </p>
+          </div>
+        ) : null}
+        {state.status === 'ready' && locations.length === 0 ? (
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center">
+            <p className="rounded-full bg-white/90 px-3 py-1.5 text-xs text-slate-600 shadow-sm">
+              暂无地点数据：在 public/data/locations.json 中添加记录后刷新页面
             </p>
           </div>
         ) : null}

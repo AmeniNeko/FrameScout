@@ -1,5 +1,5 @@
-import type { AMapMapInstance } from '../../lib/amap/amapTypes'
 import type { LatLng } from '../../lib/geo'
+import type { Location } from '../../types/location'
 
 export type MapViewStatus = 'loading' | 'ready' | 'error'
 
@@ -16,15 +16,19 @@ export type MapViewState =
   | { status: 'error'; error: MapViewError }
 
 /**
- * 阶段 1 的最小 props。
+ * MapView props（说明书 §7.2）。
  *
- * 说明书 §7.2 中的 locations / selectedLocationId / onSelectLocation 依赖
- * 阶段 2 才定义的 Location 类型，届时再扩展本接口（见阶段报告中的说明）。
+ * - locations：由 App 注入的已校验地点列表，MapView 不负责抓取/校验数据；
+ * - selectedLocationId：当前选中地点 ID，null 表示未选中；
+ * - onSelectLocation：点击标记时回调，只传 id，避免 MapView 依赖详情数据结构。
  */
 export interface MapViewProps {
   className?: string
-  onReady?: (map: AMapMapInstance) => void
-  onError?: (error: MapViewError) => void
+  locations: Location[]
+  selectedLocationId: string | null
+  onSelectLocation: (locationId: string) => void
+  onMapReady?: () => void
+  onMapError?: (error: MapViewError) => void
 }
 
 export type { LatLng }

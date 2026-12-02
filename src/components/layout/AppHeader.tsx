@@ -8,10 +8,13 @@ const STATUS_META: Record<MapViewStatus, { label: string; dotClass: string }> = 
 
 interface AppHeaderProps {
   mapStatus?: MapViewStatus
+  /** 已加载并通过校验的地点数量；未加载完成时不显示。 */
+  locationCount?: number
 }
 
-export function AppHeader({ mapStatus }: AppHeaderProps) {
+export function AppHeader({ mapStatus, locationCount }: AppHeaderProps) {
   const status = STATUS_META[mapStatus ?? 'loading']
+  const label = locationCount === undefined ? status.label : `${status.label} · ${locationCount} 个地点`
 
   return (
     <header className="shrink-0 border-b border-slate-200 bg-white px-4 py-3 shadow-sm">
@@ -22,7 +25,7 @@ export function AppHeader({ mapStatus }: AppHeaderProps) {
         </div>
         <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-600">
           <span className={`h-1.5 w-1.5 rounded-full ${status.dotClass}`} aria-hidden="true" />
-          {status.label}
+          {label}
         </span>
       </div>
     </header>

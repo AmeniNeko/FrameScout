@@ -1,0 +1,26 @@
+[
+  {
+    "id": "wuhan-sample-huanghelou",
+    "name": "【示例】黄鹤楼·江景",
+    "coordinates": { "lat": 30.5458, "lng": 114.3025 },
+    "description": "示例占位记录：用于验证标记与数据链路，并非真实取景信息。正式使用前请替换为实际踩点内容。",
+    "tags": ["江景", "日落逆光", "历史建筑"],
+    "images": []
+  },
+  {
+    "id": "wuhan-sample-donghu",
+    "name": "【示例】东湖听涛景区",
+    "coordinates": { "lat": 30.5596, "lng": 114.3698 },
+    "description": "示例占位记录：用于验证标记与数据链路，并非真实取景信息。正式使用前请替换为实际踩点内容。",
+    "tags": ["湖景", "晨雾", "绿道"],
+    "images": []
+  },
+  {
+    "id": "wuhan-sample-jiangtan",
+    "name": "【示例】汉口江滩",
+    "coordinates": { "lat": 30.5844, "lng": 114.296 },
+    "description": "示例占位记录：用于验证标记与数据链路，并非真实取景信息。正式使用前请替换为实际踩点内容。",
+    "tags": ["江景", "夜景", "城市天际线"],
+    "images": []
+  }
+]
