@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import type { Location, VideoInfo } from '../../types/location'
-import { buildBaiduDirectionUrl } from '../../lib/navigation'
 import { PlaceImage } from './PlaceImage'
 
 interface PlaceDetailProps {
@@ -158,24 +157,6 @@ export function PlaceDetail({ location, onClose }: PlaceDetailProps) {
         </div>
 
         <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-ink-700">{location.description}</p>
-
-        {/* 百度地图路线规划外链（idea.md 第 3 条）：移动端在详情面板内提供同一入口。 */}
-        <div className="mt-3">
-          <a
-            href={buildBaiduDirectionUrl(location)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`用百度地图规划到「${title}」的路线`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-cream-300 bg-cream-50 px-3 py-1.5 text-xs font-medium text-ink-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
-          >
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <circle cx="6" cy="18" r="2.2" />
-              <circle cx="18" cy="6" r="2.2" />
-              <path d="M7.8 17.2 16.2 8.8" strokeLinecap="round" />
-            </svg>
-            在百度地图中规划路线
-          </a>
-        </div>
 
         {location.routeGuide ? (
           <section className="mt-4">

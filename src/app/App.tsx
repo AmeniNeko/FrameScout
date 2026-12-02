@@ -10,7 +10,6 @@ import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, LOCATE_ZOOM } from '../components
 import type { FocusRequest, MapViewState, ViewRequest } from '../components/map/mapTypes'
 import { Sidebar } from '../components/sidebar/Sidebar'
 import type { CardViewMode } from '../components/sidebar/types'
-import { buildBaiduDirectionUrl } from '../lib/navigation'
 import { buildTagGroups } from '../lib/search/tagCategories'
 import { filterLocations } from '../lib/search/filterLocations'
 
@@ -137,7 +136,6 @@ export function App() {
     setZoomLevel(LOCATE_ZOOM)
   }, [geolocation.status, geolocation.position])
 
-  const selectedNavigationHref = selectedLocation ? buildBaiduDirectionUrl(selectedLocation) : null
   const locateNotice =
     geolocation.status === 'denied'
       ? '未获取定位授权：正在显示默认区域，可点右上角「我的位置」重试；未授权也可继续只读浏览全部地点。'
@@ -221,14 +219,12 @@ export function App() {
           onMapError={(error) => setMapState({ status: 'error', error })}
         />
 
-        {/* 地图浮层控件：右上定位/回到默认视野，左下百度地图路线规划。 */}
+        {/* 地图浮层控件：右上定位/回到默认视野。 */}
         <MapControls
           onLocate={handleLocate}
           locating={geolocation.status === 'locating'}
           onResetView={handleResetView}
-          navigationHref={selectedNavigationHref}
           offsetRightRem={isDesktop && detailOpen && selectedLocation ? 20.75 : 0.75}
-          offsetLeftRem={isDesktop && sidebarOpen ? 19.5 : 0.75}
         />
 
         {/* 左侧缩放浮标：侧栏展开时右移让位，不影响地图尺寸。 */}
