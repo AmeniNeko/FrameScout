@@ -17,7 +17,7 @@ export function PlaceImage({ image, className, eager = false }: PlaceImageProps)
       <div
         role="img"
         aria-label={`${image.alt}（图片加载失败）`}
-        className={`flex flex-col items-center justify-center gap-1 rounded-lg bg-slate-100 text-xs text-slate-400 ${className ?? ''}`}
+        className={`flex flex-col items-center justify-center gap-1 rounded-lg bg-cream-100 text-xs text-ink-400 ${className ?? ''}`}
       >
         <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
           <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -30,7 +30,7 @@ export function PlaceImage({ image, className, eager = false }: PlaceImageProps)
   }
 
   return (
-    <figure className={`relative overflow-hidden rounded-lg bg-slate-100 ${className ?? ''}`}>
+    <figure className={`relative overflow-hidden rounded-lg bg-cream-100 ${className ?? ''}`}>
       <img
         src={image.src}
         alt={image.alt}
@@ -40,7 +40,7 @@ export function PlaceImage({ image, className, eager = false }: PlaceImageProps)
         onError={() => setFailed(true)}
       />
       {image.caption ? (
-        <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/70 to-transparent px-2 py-1 text-[11px] text-white">
+        <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-900/70 to-transparent px-2 py-1 text-[11px] text-white">
           {image.caption}
         </figcaption>
       ) : null}

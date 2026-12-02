@@ -138,38 +138,40 @@ export function App() {
         </div>
       ) : null}
 
-      <main className="flex min-h-0 flex-1 gap-3 p-3 sm:p-4">
-        {/* 桌面端左侧栏：可折叠，收起后宽度归零但组件保持挂载（保留滚动位置）。 */}
+      <main className="relative min-h-0 flex-1">
+        <MapView
+          className="absolute inset-2 sm:inset-3"
+          locations={filteredLocations}
+          selectedLocationId={selectedLocationId}
+          onSelectLocation={handleSelectLocation}
+          focusRequest={focusRequest}
+          userLocation={null}
+          onMapReady={() => setMapState({ status: 'ready' })}
+          onMapError={(error) => setMapState({ status: 'error', error })}
+        />
+
+        {/* 桌面端左侧栏：浮窗式覆盖在地图上；开关只滑动面板，不改变地图尺寸。 */}
         {isDesktop ? (
           <div
             aria-hidden={!sidebarOpen}
             inert={!sidebarOpen}
-            className={`shrink-0 overflow-hidden transition-[width] duration-200 ${
-              sidebarOpen ? 'w-64' : 'w-0'
+            className={`absolute bottom-2 left-2 top-2 z-20 w-72 overflow-hidden rounded-2xl border border-cream-300 bg-cream-50/95 shadow-xl backdrop-blur transition-transform duration-200 sm:bottom-3 sm:left-3 sm:top-3 ${
+              sidebarOpen ? 'translate-x-0' : '-translate-x-[112%]'
             }`}
           >
-            <div className="h-full w-64 overflow-hidden rounded-xl border border-slate-200 bg-white">
-              {sidebar()}
-            </div>
+            {sidebar()}
           </div>
         ) : null}
 
-        <div className="min-w-0 flex-1">
-          <MapView
-            className="h-full"
-            locations={filteredLocations}
-            selectedLocationId={selectedLocationId}
-            onSelectLocation={handleSelectLocation}
-            focusRequest={focusRequest}
-            userLocation={null}
-            onMapReady={() => setMapState({ status: 'ready' })}
-            onMapError={(error) => setMapState({ status: 'error', error })}
-          />
-        </div>
-
-        {/* 桌面端右侧详情栏：存在选中地点时显示，可手动折叠（保留选中）。 */}
-        {selectedLocation && detailOpen ? (
-          <aside className="hidden w-72 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white lg:flex lg:flex-col xl:w-80">
+        {/* 桌面端右侧详情：同样浮在地图上，可折叠且保留选中。 */}
+        {isDesktop && selectedLocation ? (
+          <aside
+            aria-hidden={!detailOpen}
+            inert={!detailOpen}
+            className={`absolute bottom-2 right-2 top-2 z-20 flex w-80 flex-col overflow-hidden rounded-2xl border border-cream-300 bg-cream-50/95 shadow-xl backdrop-blur transition-transform duration-200 sm:bottom-3 sm:right-3 sm:top-3 ${
+              detailOpen ? 'translate-x-0' : 'translate-x-[112%]'
+            }`}
+          >
             <PlaceDetail location={selectedLocation} onClose={handleCloseDetail} />
           </aside>
         ) : null}
@@ -179,11 +181,11 @@ export function App() {
       {!isDesktop && sidebarOpen ? (
         <>
           <div
-            className="fixed inset-0 z-30 bg-slate-900/30"
+            className="fixed inset-0 z-30 bg-ink-900/30"
             aria-hidden="true"
             onClick={handleToggleSidebar}
           />
-          <div className="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] border-r border-slate-200 bg-white shadow-xl">
+          <div className="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] border-r border-cream-200 bg-cream-50 shadow-xl">
             {sidebar(() => setSidebarOpen(false))}
           </div>
         </>
@@ -191,7 +193,7 @@ export function App() {
 
       {/* 移动端详情抽屉：选中后从底部展开，不永久遮挡地图。 */}
       {!isDesktop && selectedLocation && detailOpen ? (
-        <div className="fixed inset-x-0 bottom-0 z-20 max-h-[60vh] overflow-y-auto rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl">
+        <div className="fixed inset-x-0 bottom-0 z-20 max-h-[60vh] overflow-y-auto rounded-t-2xl border-t border-cream-200 bg-cream-50 shadow-2xl">
           <PlaceDetail location={selectedLocation} onClose={handleCloseDetail} />
         </div>
       ) : null}

@@ -80,13 +80,13 @@ export function Sidebar({
 }: SidebarProps) {
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-cream-200 px-3 py-2.5">
         <div className="flex items-baseline gap-2">
-          <h2 className="text-sm font-semibold text-slate-800">地点</h2>
-          <span className="text-xs text-slate-400">{filtersActive ? `${visibleCount} / ${totalCount}` : totalCount}</span>
+          <h2 className="text-sm font-semibold text-ink-900">地点</h2>
+          <span className="text-xs text-ink-400">{filtersActive ? `${visibleCount} / ${totalCount}` : totalCount}</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="flex rounded-md border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="卡片排列方式">
+          <div className="flex rounded-md border border-cream-300 bg-cream-100 p-0.5" role="group" aria-label="卡片排列方式">
             {VIEW_MODE_OPTIONS.map((option) => (
               <button
                 key={option.mode}
@@ -96,7 +96,7 @@ export function Sidebar({
                 aria-pressed={viewMode === option.mode}
                 onClick={() => onViewModeChange(option.mode)}
                 className={`flex h-6 w-6 items-center justify-center rounded transition-colors ${
-                  viewMode === option.mode ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'
+                  viewMode === option.mode ? 'bg-[#fffdf8] text-emerald-600 shadow-sm' : 'text-ink-400 hover:text-ink-700'
                 }`}
               >
                 {option.icon}
@@ -108,7 +108,7 @@ export function Sidebar({
               type="button"
               onClick={onClose}
               aria-label="关闭地点侧栏"
-              className="flex h-6 w-6 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 lg:hidden"
+              className="flex h-6 w-6 items-center justify-center rounded text-ink-400 transition-colors hover:bg-cream-200 hover:text-ink-700 lg:hidden"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -118,7 +118,7 @@ export function Sidebar({
         </div>
       </div>
 
-      <div className="space-y-3 border-b border-slate-100 px-3 py-3">
+      <div className="space-y-3 border-b border-cream-200 px-3 py-3">
         <SearchBox value={searchQuery} onChange={onSearchChange} />
         <TagFilter groups={tagGroups} activeTags={activeTags} onToggleTag={onToggleTag} />
         {filtersActive ? (
@@ -135,7 +135,7 @@ export function Sidebar({
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
         {locations.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 py-10 text-center">
-            <p className="text-sm text-slate-500">没有符合条件的地点</p>
+            <p className="text-sm text-ink-500">没有符合条件的地点</p>
             {filtersActive ? (
               <button
                 type="button"
@@ -145,7 +145,7 @@ export function Sidebar({
                 清除筛选
               </button>
             ) : (
-              <p className="text-xs text-slate-400">在 public/data/locations.json 中添加地点后刷新页面</p>
+              <p className="text-xs text-ink-400">在 public/data/locations.json 中添加地点后刷新页面</p>
             )}
           </div>
         ) : viewMode === 'grid' ? (

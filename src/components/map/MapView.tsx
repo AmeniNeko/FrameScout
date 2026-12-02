@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AMapMapInstance } from '../../lib/amap/amapTypes'
 import { AMapLoadError, loadAMap } from '../../lib/amap/loadAMap'
 import { toAMapPosition } from '../../lib/geo'
@@ -32,6 +32,8 @@ function syncMarkerSet(
   locations: Location[],
   selectedId: string | null,
   onSelect: (locationId: string) => void,
+  onHover: (locationId: string) => void,
+  onHoverEnd: () => void,
 ): void {
   const nextIds = new Set(locations.map((location) => location.id))
   for (const [id, marker] of markers) {
@@ -55,6 +57,13 @@ function syncMarkerSet(
     })
     marker.on('click', () => {
       onSelect(location.id)
+    })
+    // 鼠标悬停：在地图上方浮现该地点的预览框（不移动地图）。
+    marker.on('mouseover', () => {
+      onHover(location.id)
+    })
+    marker.on('mouseout', () => {
+      onHoverEnd()
     })
     marker.setMap(map)
     markers.set(location.id, marker)
@@ -87,6 +96,12 @@ function fitMapToMarkers(map: AMapMapInstance, markers: Map<string, AMap.Marker>
   map.setFitView([...markers.values()], true, [80, 80, 80, 80])
 }
 
+interface HoverPreview {
+  id: string
+  x: number
+  y: number
+}
+
 export function MapView({
   className,
   locations,
@@ -102,6 +117,8 @@ export function MapView({
   const markersRef = useRef<Map<string, AMap.Marker>>(new Map())
   const userMarkerRef = useRef<AMap.Marker | null>(null)
   const [state, setState] = useState<MapViewState>({ status: 'loading' })
+  const [hover, setHover] = useState<HoverPreview | null>(null)
+  const hoveredIdRef = useRef<string | null>(null)
 
   // 用 ref 保存最新 props/状态，保证地图生命周期 effect 只执行一次，
   // 同时让标记更新逻辑始终能读到最新数据。
@@ -118,6 +135,23 @@ export function MapView({
   const onMapErrorRef = useRef(onMapError)
   onMapErrorRef.current = onMapError
 
+  const clearHover = useCallback(() => {
+    hoveredIdRef.current = null
+    setHover(null)
+  }, [])
+
+  const handleMarkerHover = useCallback((locationId: string) => {
+    const map = mapRef.current
+    const marker = markersRef.current.get(locationId)
+    const position = marker?.getPosition()
+    if (!map || !position) {
+      return
+    }
+    hoveredIdRef.current = locationId
+    const pixel = map.lngLatToContainer(position)
+    setHover({ id: locationId, x: pixel.x, y: pixel.y })
+  }, [])
+
   // 地点数据变化：只同步标记（说明书 §3.4），不重建地图；
   // 未选中地点时才按全部标记调整视野，避免覆盖用户当前视野。
   useEffect(() => {
@@ -125,11 +159,22 @@ export function MapView({
     if (!map || stateRef.current.status !== 'ready') {
       return
     }
-    syncMarkerSet(map, markersRef.current, locationsRef.current, selectedIdRef.current, onSelectRef.current)
+    syncMarkerSet(
+      map,
+      markersRef.current,
+      locationsRef.current,
+      selectedIdRef.current,
+      onSelectRef.current,
+      handleMarkerHover,
+      clearHover,
+    )
+    if (hoveredIdRef.current && !markersRef.current.has(hoveredIdRef.current)) {
+      clearHover()
+    }
     if (selectedIdRef.current === null) {
       fitMapToMarkers(map, markersRef.current)
     }
-  }, [locations])
+  }, [locations, handleMarkerHover, clearHover])
 
   // 侧栏卡片/标记触发的聚焦：把地图移到目标地点并放大到 FOCUS_ZOOM。
   // 等一帧确保标记与地图状态已就绪，再执行动画，避免竞态。
@@ -178,7 +223,6 @@ export function MapView({
     }
   }, [userLocation])
 
-
   // 选中状态变化：只更新标记样式，不移动地图。
   useEffect(() => {
     if (stateRef.current.status !== 'ready') {
@@ -194,6 +238,19 @@ export function MapView({
     const container = containerRef.current
     if (!container) {
       return
+    }
+
+    // 地图平移/缩放时，让悬停预览框跟随标记位置（预览锚定在标记上）。
+    const syncHoverPosition = () => {
+      const hoveredId = hoveredIdRef.current
+      const currentMap = mapRef.current
+      const marker = hoveredId ? markersRef.current.get(hoveredId) : null
+      const position = marker?.getPosition()
+      if (!hoveredId || !currentMap || !position) {
+        return
+      }
+      const pixel = currentMap.lngLatToContainer(position)
+      setHover({ id: hoveredId, x: pixel.x, y: pixel.y })
     }
 
     void (async () => {
@@ -220,10 +277,21 @@ export function MapView({
             return
           }
           setState({ status: 'ready' })
-          syncMarkerSet(map, markersRef.current, locationsRef.current, selectedIdRef.current, onSelectRef.current)
+          syncMarkerSet(
+            map,
+            markersRef.current,
+            locationsRef.current,
+            selectedIdRef.current,
+            onSelectRef.current,
+            handleMarkerHover,
+            clearHover,
+          )
           fitMapToMarkers(map, markersRef.current)
           onMapReadyRef.current?.()
         })
+
+        map.on('mapmove', syncHoverPosition)
+        map.on('zoomchange', syncHoverPosition)
 
         // 容器尺寸变化（窗口缩放、布局变化）时同步地图大小。
         resizeObserver = new ResizeObserver(() => map?.resize())
@@ -241,6 +309,8 @@ export function MapView({
     return () => {
       disposed = true
       resizeObserver?.disconnect()
+      map?.off('mapmove', syncHoverPosition)
+      map?.off('zoomchange', syncHoverPosition)
       for (const marker of markersRef.current.values()) {
         marker.setMap(null)
       }
@@ -251,23 +321,25 @@ export function MapView({
       map = null
       mapRef.current = null
     }
-  }, [])
+  }, [handleMarkerHover, clearHover])
+
+  const hoveredLocation = hover === null ? null : (locations.find((location) => location.id === hover.id) ?? null)
 
   return (
     <div className={className}>
-      <div className="relative h-full w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+      <div className="relative h-full w-full overflow-hidden rounded-xl border border-cream-300 bg-cream-100">
         {/* 注意：高德会复用该容器并附加 .amap-container 样式（position: relative），
             因此容器必须是占据正常文档流且高度确定，不能用 absolute inset-0。 */}
         <div ref={containerRef} className="h-full w-full" aria-label="武汉取景地点地图" />
         {state.status !== 'ready' ? (
           <div
             role={state.status === 'error' ? 'alert' : 'status'}
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-white/85 px-6 text-center backdrop-blur-sm"
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-cream-50/85 px-6 text-center backdrop-blur-sm"
           >
-            <p className="text-sm font-medium text-slate-700">
+            <p className="text-sm font-medium text-ink-700">
               {state.status === 'loading' ? '地图加载中…' : state.error.message}
             </p>
-            <p className="max-w-md text-xs text-slate-500">
+            <p className="max-w-md text-xs text-ink-500">
               {state.status === 'loading'
                 ? '首次加载需要通过互联网获取高德地图 SDK'
                 : hintFor(state.error.code)}
@@ -276,9 +348,49 @@ export function MapView({
         ) : null}
         {state.status === 'ready' && locations.length === 0 ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center">
-            <p className="rounded-full bg-white/90 px-3 py-1.5 text-xs text-slate-600 shadow-sm">
+            <p className="rounded-full bg-[#fffdf8]/90 px-3 py-1.5 text-xs text-ink-500 shadow-sm">
               暂无地点数据：调整筛选条件，或检查 public/data/locations.json
             </p>
+          </div>
+        ) : null}
+        {hover && hoveredLocation ? (
+          <div
+            data-hover-preview={hover.id}
+            className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full pb-2.5"
+            style={{ left: hover.x, top: hover.y }}
+          >
+            <div className="w-60 rounded-xl border border-cream-300 bg-[#fffdf8] p-2.5 text-left shadow-lg">
+              <div className="flex items-start gap-2">
+                {hoveredLocation.images[0] ? (
+                  <img
+                    src={hoveredLocation.images[0].src}
+                    alt=""
+                    loading="lazy"
+                    className="h-11 w-11 shrink-0 rounded-md object-cover"
+                  />
+                ) : (
+                  <span
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-cream-200 text-base font-semibold text-ink-400"
+                    aria-hidden="true"
+                  >
+                    {hoveredLocation.name.slice(0, 1)}
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-ink-900">{hoveredLocation.name}</p>
+                  {hoveredLocation.tags.length > 0 ? (
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      {hoveredLocation.tags.slice(0, 3).map((tag) => (
+                        <span key={tag} className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] text-emerald-700">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+              <p className="mt-1.5 text-[10px] text-ink-400">点击标记或卡片查看详情</p>
+            </div>
           </div>
         ) : null}
       </div>

@@ -16,7 +16,7 @@ export function TagFilter({ groups, activeTags, onToggleTag }: TagFilterProps) {
     <div className="space-y-2.5">
       {groups.map((group) => (
         <div key={group.id}>
-          <p className="mb-1 text-[11px] font-medium tracking-wide text-slate-400">{group.label}</p>
+          <p className="mb-1 text-[11px] font-medium tracking-wide text-ink-400">{group.label}</p>
           <div className="flex flex-wrap gap-1.5">
             {group.tags.map((tag) => {
               const active = activeTags.has(tag)
@@ -29,7 +29,7 @@ export function TagFilter({ groups, activeTags, onToggleTag }: TagFilterProps) {
                   className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
                     active
                       ? 'border-emerald-500 bg-emerald-500 text-white'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700'
+                      : 'border-cream-300 bg-[#fffdf8] text-ink-700 hover:border-emerald-300 hover:text-emerald-700'
                   }`}
                 >
                   {tag}

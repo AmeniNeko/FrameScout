@@ -4,6 +4,16 @@
   --font-sans:
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif,
     system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* 米白色系：页面与浮窗的主色（用户要求「配色以米白色为主」）。 */
+  --color-cream-50: #fbf8f1;
+  --color-cream-100: #f5eee0;
+  --color-cream-200: #e9dfcc;
+  --color-cream-300: #d8c9ae;
+  --color-ink-900: #3a342b;
+  --color-ink-700: #5b5347;
+  --color-ink-500: #837969;
+  --color-ink-400: #9c9180;
 }
 
 @layer base {
@@ -14,7 +24,7 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-800 antialiased;
+    @apply bg-cream-50 text-ink-900 antialiased;
   }
 }
 
@@ -35,6 +45,9 @@
 
   .location-marker:hover {
     transform: scale(1.2);
+    box-shadow:
+      0 0 0 3px rgb(16 185 129 / 0.28),
+      0 1px 4px rgb(15 23 42 / 0.35);
   }
 
   /* 侧栏卡片悬停等程序化触发的高亮（与 :hover 视觉一致）。 */

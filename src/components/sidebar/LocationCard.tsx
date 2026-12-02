@@ -10,8 +10,8 @@ interface LocationCardProps {
 
 const BASE_CARD =
   'w-full rounded-lg border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-500'
-const SELECTED_CARD = 'border-emerald-300 bg-emerald-50'
-const UNSELECTED_CARD = 'border-slate-200 bg-white hover:border-emerald-200 hover:bg-slate-50'
+const SELECTED_CARD = 'border-emerald-300 bg-emerald-50/70'
+const UNSELECTED_CARD = 'border-cream-200 bg-[#fffdf8] hover:border-emerald-200 hover:bg-cream-100/70'
 
 /** 卡片缩略图：无图时显示首字占位，不虚构图片。 */
 function CardThumb({ location, className }: { location: Location; className?: string }) {
@@ -19,7 +19,7 @@ function CardThumb({ location, className }: { location: Location; className?: st
   if (!image) {
     return (
       <span
-        className={`flex items-center justify-center rounded-md bg-slate-100 text-base font-semibold text-slate-300 ${className ?? ''}`}
+        className={`flex items-center justify-center rounded-md bg-cream-200 text-base font-semibold text-ink-400 ${className ?? ''}`}
         aria-hidden="true"
       >
         {location.name.slice(0, 1)}
@@ -46,9 +46,9 @@ export function LocationCard({ location, viewMode, selected, onSelect }: Locatio
       >
         <CardThumb location={location} className="h-14 w-14 shrink-0" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-slate-800">{location.name}</span>
+          <span className="block truncate text-sm font-medium text-ink-900">{location.name}</span>
           {tagSummary !== '' ? (
-            <span className="mt-0.5 block truncate text-xs text-slate-500">{tagSummary}</span>
+            <span className="mt-0.5 block truncate text-xs text-ink-500">{tagSummary}</span>
           ) : null}
         </span>
       </button>
@@ -66,9 +66,9 @@ export function LocationCard({ location, viewMode, selected, onSelect }: Locatio
       >
         <CardThumb location={location} className="aspect-[4/3] w-full rounded-none" />
         <span className="block p-1.5">
-          <span className="block truncate text-xs font-medium text-slate-800">{location.name}</span>
+          <span className="block truncate text-xs font-medium text-ink-900">{location.name}</span>
           {tagSummary !== '' ? (
-            <span className="mt-0.5 block truncate text-[11px] text-slate-500">{tagSummary}</span>
+            <span className="mt-0.5 block truncate text-[11px] text-ink-500">{tagSummary}</span>
           ) : null}
         </span>
       </button>
@@ -83,8 +83,8 @@ export function LocationCard({ location, viewMode, selected, onSelect }: Locatio
       aria-label={`查看地点：${location.name}`}
       className={`${cardClass} px-2.5 py-1.5`}
     >
-      <span className="block truncate text-sm text-slate-800">{location.name}</span>
-      {tagSummary !== '' ? <span className="block truncate text-[11px] text-slate-500">{tagSummary}</span> : null}
+      <span className="block truncate text-sm text-ink-900">{location.name}</span>
+      {tagSummary !== '' ? <span className="block truncate text-[11px] text-ink-500">{tagSummary}</span> : null}
     </button>
   )
 }

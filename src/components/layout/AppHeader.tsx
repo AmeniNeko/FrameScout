@@ -39,7 +39,7 @@ export function AppHeader({
         : `${status.label} · ${filteredCount}/${locationCount} 个地点`
 
   return (
-    <header className="shrink-0 border-b border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:px-4">
+    <header className="shrink-0 border-b border-cream-200 bg-cream-50/95 px-3 py-2.5 shadow-sm backdrop-blur sm:px-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
@@ -49,8 +49,8 @@ export function AppHeader({
             aria-expanded={sidebarOpen}
             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${
               sidebarOpen
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-600'
-                : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-600'
+                : 'border-cream-200 bg-cream-100/70 text-ink-500 hover:bg-cream-100 hover:text-ink-700'
             }`}
           >
             <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -59,8 +59,8 @@ export function AppHeader({
             </svg>
           </button>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold text-slate-900 sm:text-lg">武汉外景取景参考地图</h1>
-            <p className="hidden truncate text-xs text-slate-500 sm:block">整理与浏览武汉的取景地点、参考图片与现场说明</p>
+            <h1 className="truncate text-base font-semibold text-ink-900 sm:text-lg">武汉外景取景参考地图</h1>
+            <p className="hidden truncate text-xs text-ink-500 sm:block">整理与浏览武汉的取景地点、参考图片与现场说明</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -72,8 +72,8 @@ export function AppHeader({
               aria-expanded={detailOpen}
               className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
                 detailOpen
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-600'
-                  : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-600'
+                  : 'border-cream-200 bg-cream-100/70 text-ink-500 hover:bg-cream-100 hover:text-ink-700'
               }`}
             >
               <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -82,7 +82,7 @@ export function AppHeader({
               </svg>
             </button>
           ) : null}
-          <span className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-600">
+          <span className="flex items-center gap-1.5 rounded-full border border-cream-300 bg-cream-100 px-2.5 py-1 text-xs text-ink-700">
             <span className={`h-1.5 w-1.5 rounded-full ${status.dotClass}`} aria-hidden="true" />
             {countLabel}
           </span>
