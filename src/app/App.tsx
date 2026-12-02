@@ -1,13 +1,20 @@
+import { useState } from 'react'
 import { AppHeader } from '../components/layout/AppHeader'
+import { MapView } from '../components/map/MapView'
+import type { MapViewState } from '../components/map/mapTypes'
 
 export function App() {
+  const [mapState, setMapState] = useState<MapViewState>({ status: 'loading' })
+
   return (
     <div className="flex h-full flex-col">
-      <AppHeader />
+      <AppHeader mapStatus={mapState.status} />
       <main className="min-h-0 flex-1 p-4">
-        <div className="flex h-full min-h-[320px] items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white text-sm text-slate-500">
-          地图区域（阶段 1 接入高德地图）
-        </div>
+        <MapView
+          className="h-full"
+          onReady={() => setMapState({ status: 'ready' })}
+          onError={(error) => setMapState({ status: 'error', error })}
+        />
       </main>
     </div>
   )
