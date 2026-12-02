@@ -87,7 +87,9 @@ export function MapView({ className, onReady, onError }: MapViewProps) {
   return (
     <div className={className}>
       <div className="relative h-full w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-        <div ref={containerRef} className="absolute inset-0" aria-label="武汉取景地点地图" />
+        {/* 注意：高德会复用该容器并附加 .amap-container 样式（position: relative），
+            因此容器必须是占据正常文档流且高度确定，不能用 absolute inset-0。 */}
+        <div ref={containerRef} className="h-full w-full" aria-label="武汉取景地点地图" />
         {state.status !== 'ready' ? (
           <div
             role={state.status === 'error' ? 'alert' : 'status'}
