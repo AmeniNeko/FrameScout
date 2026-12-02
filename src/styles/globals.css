@@ -38,13 +38,16 @@
     background-color: #ffffff;
     box-shadow: 0 1px 4px rgb(15 23 42 / 0.35);
     cursor: pointer;
+    user-select: none;
+    caret-color: transparent;
+    scale: var(--marker-scale, 1);
     transition:
-      transform 120ms ease,
+      scale 120ms ease,
       background-color 120ms ease;
   }
 
   .location-marker:hover {
-    transform: scale(1.2);
+    scale: calc(var(--marker-scale, 1) * 1.2);
     box-shadow:
       0 0 0 3px rgb(16 185 129 / 0.28),
       0 1px 4px rgb(15 23 42 / 0.35);
@@ -52,7 +55,7 @@
 
   /* 侧栏卡片悬停等程序化触发的高亮（与 :hover 视觉一致）。 */
   .location-marker--hover {
-    transform: scale(1.2);
+    scale: calc(var(--marker-scale, 1) * 1.2);
     box-shadow:
       0 0 0 3px rgb(16 185 129 / 0.25),
       0 1px 4px rgb(15 23 42 / 0.35);
@@ -61,7 +64,7 @@
   .location-marker--selected {
     border-color: #ffffff;
     background-color: #059669;
-    transform: scale(1.25);
+    scale: calc(var(--marker-scale, 1) * 1.25);
     animation: marker-selected-pulse 2.4s ease-out infinite;
   }
 
@@ -75,6 +78,8 @@
     box-shadow:
       0 0 0 4px rgb(59 130 246 / 0.25),
       0 1px 4px rgb(15 23 42 / 0.35);
+    user-select: none;
+    caret-color: transparent;
   }
 }
 

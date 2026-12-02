@@ -17,6 +17,9 @@ interface SidebarProps {
   onToggleTag: (tag: string) => void
   onClearFilters: () => void
   filtersActive: boolean
+  /** 详细标签筛选是否展开（漏斗按钮控制；默认收起，只保留搜索框）。 */
+  filtersOpen: boolean
+  onToggleFilters: () => void
   viewMode: CardViewMode
   onViewModeChange: (mode: CardViewMode) => void
   selectedLocationId: string | null
@@ -60,6 +63,16 @@ const VIEW_MODE_OPTIONS: { mode: CardViewMode; label: string; icon: React.ReactN
   },
 ]
 
+/** 经典「漏斗 + 横杠」筛选图标。 */
+function FunnelIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M4 5h16l-6.2 7.1V17L10.2 19v-6.9L4 5Z" strokeLinejoin="round" />
+      <path d="M4 21.5h16" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 /** 左侧地点栏（idea.md 模式二）：搜索、分组标签筛选与地点卡片列表。 */
 export function Sidebar({
   locations,
@@ -72,6 +85,8 @@ export function Sidebar({
   onToggleTag,
   onClearFilters,
   filtersActive,
+  filtersOpen,
+  onToggleFilters,
   viewMode,
   onViewModeChange,
   selectedLocationId,
@@ -120,7 +135,33 @@ export function Sidebar({
 
       <div className="space-y-3 border-b border-cream-200 px-3 py-3">
         <SearchBox value={searchQuery} onChange={onSearchChange} />
-        <TagFilter groups={tagGroups} activeTags={activeTags} onToggleTag={onToggleTag} />
+        {/* 漏斗按钮：展开/收起详细标签筛选，收起时不占用侧栏空间。 */}
+        <button
+          type="button"
+          onClick={onToggleFilters}
+          aria-expanded={filtersOpen}
+          aria-label={filtersOpen ? '收起标签筛选' : '展开标签筛选'}
+          className="flex w-full items-center justify-between rounded-lg border border-cream-300 bg-cream-100/70 px-2.5 py-1.5 text-xs font-medium text-ink-700 transition-colors hover:bg-cream-200/70"
+        >
+          <span className="flex items-center gap-1.5">
+            <FunnelIcon />
+            标签筛选
+            {activeTags.size > 0 ? (
+              <span className="rounded-full bg-emerald-500 px-1.5 text-[10px] leading-4 text-white">{activeTags.size}</span>
+            ) : null}
+          </span>
+          <svg
+            viewBox="0 0 16 16"
+            className={`h-3 w-3 text-ink-400 transition-transform duration-150 ${filtersOpen ? 'rotate-180' : ''}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            aria-hidden="true"
+          >
+            <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        {filtersOpen ? <TagFilter groups={tagGroups} activeTags={activeTags} onToggleTag={onToggleTag} /> : null}
         {filtersActive ? (
           <button
             type="button"

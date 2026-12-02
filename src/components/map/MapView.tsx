@@ -109,6 +109,8 @@ export function MapView({
   onSelectLocation,
   focusRequest = null,
   userLocation = null,
+  zoomLevel,
+  onZoomLevelChange,
   onMapReady,
   onMapError,
 }: MapViewProps) {
@@ -134,6 +136,8 @@ export function MapView({
   onMapReadyRef.current = onMapReady
   const onMapErrorRef = useRef(onMapError)
   onMapErrorRef.current = onMapError
+  const onZoomLevelChangeRef = useRef(onZoomLevelChange)
+  onZoomLevelChangeRef.current = onZoomLevelChange
 
   const clearHover = useCallback(() => {
     hoveredIdRef.current = null
@@ -231,6 +235,20 @@ export function MapView({
     applyMarkerStyles(markersRef.current, locationsRef.current, selectedLocationId)
   }, [selectedLocationId])
 
+  // 缩放档位变化：设置地图缩放（地图自身的 zoomchange 由创建 effect 回传，形成闭环）。
+  // 仅当外部档位与地图当前级别差异明显（≈一档以上）时才主动 setZoom，
+  // 避免把 setZoomAndCenter 动画过程中的中间值反写回 setZoom 造成来回拉扯。
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || stateRef.current.status !== 'ready' || typeof zoomLevel !== 'number') {
+      return
+    }
+    if (Math.abs(map.getZoom() - zoomLevel) < 0.9) {
+      return
+    }
+    map.setZoom(zoomLevel)
+  }, [zoomLevel])
+
   useEffect(() => {
     let disposed = false
     let map: AMapMapInstance | null = null
@@ -251,6 +269,16 @@ export function MapView({
       }
       const pixel = currentMap.lngLatToContainer(position)
       setHover({ id: hoveredId, x: pixel.x, y: pixel.y })
+    }
+
+    // 缩放变化时回传当前级别（档位浮标高亮同步；容器 dataset 便于调试与验证）。
+    const handleZoomChange = () => {
+      const currentMap = mapRef.current
+      if (!currentMap) {
+        return
+      }
+      onZoomLevelChangeRef.current?.(currentMap.getZoom())
+      container.dataset.zoom = String(currentMap.getZoom())
     }
 
     void (async () => {
@@ -292,6 +320,7 @@ export function MapView({
 
         map.on('mapmove', syncHoverPosition)
         map.on('zoomchange', syncHoverPosition)
+        map.on('zoomchange', handleZoomChange)
 
         // 容器尺寸变化（窗口缩放、布局变化）时同步地图大小。
         resizeObserver = new ResizeObserver(() => map?.resize())
@@ -311,6 +340,7 @@ export function MapView({
       resizeObserver?.disconnect()
       map?.off('mapmove', syncHoverPosition)
       map?.off('zoomchange', syncHoverPosition)
+      map?.off('zoomchange', handleZoomChange)
       for (const marker of markersRef.current.values()) {
         marker.setMap(null)
       }

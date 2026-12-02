@@ -44,7 +44,9 @@ export interface UserLocation {
  * - selectedLocationId：当前选中地点 ID，null 表示未选中；
  * - onSelectLocation：点击标记时回调，只传 id，避免 MapView 依赖详情数据结构；
  * - focusRequest：聚焦请求（侧栏卡片点击等），由 MapView 消费并执行动画；
- * - userLocation：可选用户定位结果，仅用于画点；null 表示尚未定位。
+ * - userLocation：可选用户定位结果，仅用于画点；null 表示尚未定位；
+ * - zoomLevel / onZoomLevelChange：缩放档位（idea.md 第 7 条）的外部受控值；
+ *   App 维护当前缩放级别，MapView 在档位变化时设置地图缩放，并在缩放变化时回调。
  */
 export interface MapViewProps {
   className?: string
@@ -53,6 +55,8 @@ export interface MapViewProps {
   onSelectLocation: (locationId: string) => void
   focusRequest?: FocusRequest | null
   userLocation?: UserLocation | null
+  zoomLevel?: number
+  onZoomLevelChange?: (zoom: number) => void
   onMapReady?: () => void
   onMapError?: (error: MapViewError) => void
 }

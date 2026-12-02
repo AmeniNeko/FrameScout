@@ -14,6 +14,23 @@ export const DEFAULT_MAP_ZOOM = 12
 /** 聚焦单个地点时的缩放级别（idea.md 模式一/二：放大地图）。 */
 export const FOCUS_ZOOM = 15
 
+/**
+ * 缩放档位（idea.md 第 7 条）：1 = 默认视野，之后每档 +1 级缩放，共 9 档。
+ *
+ * 档位只影响地图缩放级别，不做 CSS 缩放；标记尺寸由场景组决定（见 markerContent.ts）。
+ */
+export const ZOOM_ROUNDS = 9
+
+/** 档位 → 缩放级别：1 → 12（默认视野），2 → 13，…，9 → 20。 */
+export function zoomForRound(round: number): number {
+  return Math.min(DEFAULT_MAP_ZOOM + round - 1, 20)
+}
+
+/** 缩放级别 → 档位（滚轮缩放后同步浮标高亮）。 */
+export function roundForZoom(zoom: number): number {
+  return Math.min(ZOOM_ROUNDS, Math.max(1, Math.round(zoom - DEFAULT_MAP_ZOOM + 1)))
+}
+
 /** 高德自定义地图样式的分享链接前缀（形如 `amap://styles/<样式ID>`）。 */
 const MAP_STYLE_PREFIX = 'amap://styles/'
 

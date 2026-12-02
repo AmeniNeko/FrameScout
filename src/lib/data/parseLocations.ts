@@ -1,4 +1,4 @@
-import type { Coordinates, Location, PlaceImage } from '../../types/location'
+import type { Coordinates, Location, PlaceImage, VideoInfo } from '../../types/location'
 
 export interface ParseLocationsResult {
   locations: Location[]
@@ -11,6 +11,36 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value)
+}
+
+/** 可选文本字段：非空字符串才采纳，空串/缺省一律视为未配置。 */
+function parseOptionalText(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined
+}
+
+/** 视频参考（idea.md 第 6 条）：title + url 必填，cover/source 可选；无效时整体忽略。 */
+function parseVideo(value: unknown): { video?: VideoInfo; problem?: string } {
+  if (value === undefined) {
+    return {}
+  }
+  if (!isRecord(value)) {
+    return { problem: 'video 应为对象' }
+  }
+  const title = parseOptionalText(value.title)
+  const url = parseOptionalText(value.url)
+  if (!title || !url) {
+    return { problem: 'video 缺少 title 或 url' }
+  }
+  const video: VideoInfo = { title, url }
+  const cover = parseOptionalText(value.cover)
+  if (cover) {
+    video.cover = cover
+  }
+  const source = parseOptionalText(value.source)
+  if (source) {
+    video.source = source
+  }
+  return { video }
 }
 
 function parseCoordinates(value: unknown): Coordinates | null {
@@ -119,9 +149,27 @@ export function parseLocations(raw: unknown): ParseLocationsResult {
       warnings.push(`${label}（id=${id}）：${problem}，对应图片已忽略。`)
     }
 
+    // 可选扩展字段（idea.md 第 5/6 条）：无效值时只忽略该字段，不使整条记录失效。
+    const customName = parseOptionalText(item.customName)
+    const routeGuide = parseOptionalText(item.routeGuide)
+    const videoResult = parseVideo(item.video)
+    if (videoResult.problem) {
+      warnings.push(`${label}（id=${id}）：${videoResult.problem}，video 已忽略。`)
+    }
+
     const uniqueTags = [...new Set(tags.map((tag) => tag.trim()).filter((tag) => tag !== ''))]
     seenIds.add(id)
-    locations.push({ id, name, coordinates, description, tags: uniqueTags, images: images.images })
+    const location: Location = { id, name, coordinates, description, tags: uniqueTags, images: images.images }
+    if (customName) {
+      location.customName = customName
+    }
+    if (routeGuide) {
+      location.routeGuide = routeGuide
+    }
+    if (videoResult.video) {
+      location.video = videoResult.video
+    }
+    locations.push(location)
   })
 
   return { locations, warnings }

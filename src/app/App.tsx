@@ -3,6 +3,8 @@ import { useLocations } from './useLocations'
 import { AppHeader } from '../components/layout/AppHeader'
 import { PlaceDetail } from '../components/detail/PlaceDetail'
 import { MapView } from '../components/map/MapView'
+import { ZoomRounds } from '../components/map/ZoomRounds'
+import { DEFAULT_MAP_ZOOM } from '../components/map/mapConfig'
 import type { FocusRequest, MapViewState } from '../components/map/mapTypes'
 import { Sidebar } from '../components/sidebar/Sidebar'
 import type { CardViewMode } from '../components/sidebar/types'
@@ -33,7 +35,11 @@ export function App() {
   const [detailOpen, setDetailOpen] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTags, setActiveTags] = useState<ReadonlySet<string>>(() => new Set())
+  // 标签筛选默认收起（点击漏斗按钮展开）。
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [viewMode, setViewMode] = useState<CardViewMode>('list')
+  // 缩放档位（idea.md 第 7 条）：1 = 默认视野，App 保存当前级别供浮标与地图同步。
+  const [zoomLevel, setZoomLevel] = useState(DEFAULT_MAP_ZOOM)
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null)
   const focusSeqRef = useRef(0)
 
@@ -95,6 +101,10 @@ export function App() {
     setActiveTags(new Set())
   }
 
+  const handleToggleFilters = () => {
+    setFiltersOpen((open) => !open)
+  }
+
   const sidebar = (onClose?: () => void) => (
     <Sidebar
       locations={filteredLocations}
@@ -107,6 +117,8 @@ export function App() {
       onToggleTag={handleToggleTag}
       onClearFilters={handleClearFilters}
       filtersActive={filtersActive}
+      filtersOpen={filtersOpen}
+      onToggleFilters={handleToggleFilters}
       viewMode={viewMode}
       onViewModeChange={setViewMode}
       selectedLocationId={selectedLocationId}
@@ -146,8 +158,17 @@ export function App() {
           onSelectLocation={handleSelectLocation}
           focusRequest={focusRequest}
           userLocation={null}
+          zoomLevel={zoomLevel}
+          onZoomLevelChange={setZoomLevel}
           onMapReady={() => setMapState({ status: 'ready' })}
           onMapError={(error) => setMapState({ status: 'error', error })}
+        />
+
+        {/* 左侧缩放浮标：侧栏展开时右移让位，不影响地图尺寸。 */}
+        <ZoomRounds
+          zoom={zoomLevel}
+          onChange={setZoomLevel}
+          offsetLeftRem={sidebarOpen && isDesktop ? 19.5 : 0.75}
         />
 
         {/* 桌面端左侧栏：浮窗式覆盖在地图上；开关只滑动面板，不改变地图尺寸。 */}
