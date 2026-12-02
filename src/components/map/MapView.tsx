@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { AMapMapInstance } from '../../lib/amap/amapTypes'
 import { AMapLoadError, loadAMap } from '../../lib/amap/loadAMap'
 import { toAMapPosition } from '../../lib/geo'
-import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM } from './mapConfig'
+import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, resolveMapStyle } from './mapConfig'
 import type { MapErrorCode, MapViewError, MapViewProps, MapViewState } from './mapTypes'
 
 function normalizeMapError(error: unknown): MapViewError {
@@ -50,10 +50,15 @@ export function MapView({ className, onReady, onError }: MapViewProps) {
         }
 
         // 官方类型未声明 resize()，这里通过 AMapMapInstance 断言补齐。
-        map = new AMap.Map(container, {
+        const mapOptions: AMap.MapOptions = {
           zoom: DEFAULT_MAP_ZOOM,
           center: toAMapPosition(DEFAULT_MAP_CENTER),
-        }) as AMapMapInstance
+        }
+        const mapStyle = resolveMapStyle(import.meta.env)
+        if (mapStyle) {
+          mapOptions.mapStyle = mapStyle
+        }
+        map = new AMap.Map(container, mapOptions) as AMapMapInstance
 
         map.on('complete', () => {
           if (disposed || !map) {

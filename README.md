@@ -41,6 +41,12 @@ npm run preview
 3. 生产环境禁止把安全密钥打包进前端：必须按高德官方文档配置代理，并通过 `VITE_AMAP_SERVICE_HOST` 指向代理地址（详见说明书 §8.2）。
 4. `.env.local` 已被 `.gitignore` 忽略，不要提交真实密钥。
 
+### 自定义地图样式（可选）
+
+1. 在高德开放平台「自定义地图」中创建并发布样式，复制分享链接（形如 `amap://styles/1b0ec0241f0f5295df9947dbbd6503cb`）。
+2. 在 `.env.local` 中添加 `VITE_AMAP_MAP_STYLE=amap://styles/<样式ID>`（也可只填样式 ID，会自动补全前缀）。
+3. 保存后 Vite 会自动重启；刷新页面即可看到新样式。未配置时使用高德默认样式。
+
 ## 地点数据（阶段 2 起启用）
 
 地点数据位于 `public/data/locations.json`，初始为空数组 `[]`。每条记录格式：
