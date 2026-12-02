@@ -37,9 +37,42 @@
     transform: scale(1.2);
   }
 
+  /* 侧栏卡片悬停等程序化触发的高亮（与 :hover 视觉一致）。 */
+  .location-marker--hover {
+    transform: scale(1.2);
+    box-shadow:
+      0 0 0 3px rgb(16 185 129 / 0.25),
+      0 1px 4px rgb(15 23 42 / 0.35);
+  }
+
   .location-marker--selected {
     border-color: #ffffff;
     background-color: #059669;
     transform: scale(1.25);
+    animation: marker-selected-pulse 2.4s ease-out infinite;
+  }
+
+  /* 用户定位点：蓝色圆点，与地点标记视觉区分。 */
+  .user-location-marker {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    border: 3px solid #ffffff;
+    background-color: #3b82f6;
+    box-shadow:
+      0 0 0 4px rgb(59 130 246 / 0.25),
+      0 1px 4px rgb(15 23 42 / 0.35);
+  }
+}
+
+@keyframes marker-selected-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(16 185 129 / 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgb(16 185 129 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(16 185 129 / 0);
   }
 }

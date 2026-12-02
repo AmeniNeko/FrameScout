@@ -3,8 +3,8 @@ import type { AMapMapInstance } from '../../lib/amap/amapTypes'
 import { AMapLoadError, loadAMap } from '../../lib/amap/loadAMap'
 import { toAMapPosition } from '../../lib/geo'
 import type { Location } from '../../types/location'
-import { createMarkerContent } from './markerContent'
-import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, resolveMapStyle } from './mapConfig'
+import { createMarkerContent, createUserLocationContent } from './markerContent'
+import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, FOCUS_ZOOM, resolveMapStyle } from './mapConfig'
 import type { MapErrorCode, MapViewError, MapViewProps, MapViewState } from './mapTypes'
 
 function normalizeMapError(error: unknown): MapViewError {
@@ -92,12 +92,15 @@ export function MapView({
   locations,
   selectedLocationId,
   onSelectLocation,
+  focusRequest = null,
+  userLocation = null,
   onMapReady,
   onMapError,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<AMapMapInstance | null>(null)
   const markersRef = useRef<Map<string, AMap.Marker>>(new Map())
+  const userMarkerRef = useRef<AMap.Marker | null>(null)
   const [state, setState] = useState<MapViewState>({ status: 'loading' })
 
   // 用 ref 保存最新 props/状态，保证地图生命周期 effect 只执行一次，
@@ -115,15 +118,66 @@ export function MapView({
   const onMapErrorRef = useRef(onMapError)
   onMapErrorRef.current = onMapError
 
-  // 地点数据变化：只同步标记（说明书 §3.4），不重建地图。
+  // 地点数据变化：只同步标记（说明书 §3.4），不重建地图；
+  // 未选中地点时才按全部标记调整视野，避免覆盖用户当前视野。
   useEffect(() => {
     const map = mapRef.current
     if (!map || stateRef.current.status !== 'ready') {
       return
     }
     syncMarkerSet(map, markersRef.current, locationsRef.current, selectedIdRef.current, onSelectRef.current)
-    fitMapToMarkers(map, markersRef.current)
+    if (selectedIdRef.current === null) {
+      fitMapToMarkers(map, markersRef.current)
+    }
   }, [locations])
+
+  // 侧栏卡片/标记触发的聚焦：把地图移到目标地点并放大到 FOCUS_ZOOM。
+  // 等一帧确保标记与地图状态已就绪，再执行动画，避免竞态。
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || stateRef.current.status !== 'ready' || !focusRequest) {
+      return
+    }
+    const target = locationsRef.current.find((location) => location.id === focusRequest.locationId)
+    if (!target) {
+      return
+    }
+    let frame = 0
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const zoom = Math.max(map.getZoom(), FOCUS_ZOOM)
+        map.setZoomAndCenter(zoom, toAMapPosition(target.coordinates), false, 300)
+      })
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+    }
+  }, [focusRequest])
+
+  // 用户定位点：数据变化时同步标记位置，不重建地图。
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || stateRef.current.status !== 'ready') {
+      return
+    }
+    if (!userLocation) {
+      userMarkerRef.current?.setMap(null)
+      userMarkerRef.current = null
+      return
+    }
+    if (!userMarkerRef.current) {
+      userMarkerRef.current = new AMap.Marker({
+        position: toAMapPosition(userLocation),
+        anchor: 'center',
+        content: createUserLocationContent(),
+        zIndex: 200,
+      })
+      userMarkerRef.current.setMap(map)
+    } else {
+      userMarkerRef.current.setPosition(toAMapPosition(userLocation))
+    }
+  }, [userLocation])
+
 
   // 选中状态变化：只更新标记样式，不移动地图。
   useEffect(() => {
@@ -191,6 +245,8 @@ export function MapView({
         marker.setMap(null)
       }
       markersRef.current.clear()
+      userMarkerRef.current?.setMap(null)
+      userMarkerRef.current = null
       map?.destroy()
       map = null
       mapRef.current = null
@@ -221,7 +277,7 @@ export function MapView({
         {state.status === 'ready' && locations.length === 0 ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center">
             <p className="rounded-full bg-white/90 px-3 py-1.5 text-xs text-slate-600 shadow-sm">
-              暂无地点数据：在 public/data/locations.json 中添加记录后刷新页面
+              暂无地点数据：调整筛选条件，或检查 public/data/locations.json
             </p>
           </div>
         ) : null}

@@ -11,6 +11,9 @@ export const DEFAULT_MAP_CENTER: LatLng = { lat: 30.5928, lng: 114.3055 }
 /** 初始缩放级别（城市级视野）。 */
 export const DEFAULT_MAP_ZOOM = 12
 
+/** 聚焦单个地点时的缩放级别（idea.md 模式一/二：放大地图）。 */
+export const FOCUS_ZOOM = 15
+
 /** 高德自定义地图样式的分享链接前缀（形如 `amap://styles/<样式ID>`）。 */
 const MAP_STYLE_PREFIX = 'amap://styles/'
 
