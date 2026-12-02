@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocations } from './useLocations'
+import { useGeolocation } from './useGeolocation'
 import { AppHeader } from '../components/layout/AppHeader'
 import { PlaceDetail } from '../components/detail/PlaceDetail'
 import { MapView } from '../components/map/MapView'
+import { MapControls } from '../components/map/MapControls'
 import { ZoomRounds } from '../components/map/ZoomRounds'
-import { DEFAULT_MAP_ZOOM } from '../components/map/mapConfig'
-import type { FocusRequest, MapViewState } from '../components/map/mapTypes'
+import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, LOCATE_ZOOM } from '../components/map/mapConfig'
+import type { FocusRequest, MapViewState, ViewRequest } from '../components/map/mapTypes'
 import { Sidebar } from '../components/sidebar/Sidebar'
 import type { CardViewMode } from '../components/sidebar/types'
+import { buildBaiduDirectionUrl } from '../lib/navigation'
 import { buildTagGroups } from '../lib/search/tagCategories'
 import { filterLocations } from '../lib/search/filterLocations'
 
@@ -42,6 +45,11 @@ export function App() {
   const [zoomLevel, setZoomLevel] = useState(DEFAULT_MAP_ZOOM)
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null)
   const focusSeqRef = useRef(0)
+  // 定位为可选能力：自动探测一次，拒绝授权或不可用时降级为默认视野，游客仍可只读浏览。
+  const geolocation = useGeolocation({ auto: true })
+  const [locateNoticeDismissed, setLocateNoticeDismissed] = useState(false)
+  const [viewRequest, setViewRequest] = useState<ViewRequest | null>(null)
+  const viewSeqRef = useRef(0)
 
   const selectedLocation =
     selectedLocationId === null ? null : (locations.find((location) => location.id === selectedLocationId) ?? null)
@@ -105,6 +113,38 @@ export function App() {
     setFiltersOpen((open) => !open)
   }
 
+  // 改变默认视野：定位跟随与「回到默认视野」共用同一个 ViewRequest 通道。
+  const requestView = (center: { lat: number; lng: number }, zoom: number) => {
+    viewSeqRef.current += 1
+    setViewRequest({ lat: center.lat, lng: center.lng, zoom, seq: viewSeqRef.current })
+  }
+
+  const handleLocate = () => {
+    geolocation.locate()
+  }
+
+  const handleResetView = () => {
+    requestView(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM)
+    setZoomLevel(DEFAULT_MAP_ZOOM)
+  }
+
+  // 定位成功后把默认视野跟随到用户位置；定位失败（拒绝授权/不可用）时不改变视野，保持只读浏览。
+  useEffect(() => {
+    if (geolocation.status !== 'located' || !geolocation.position) {
+      return
+    }
+    requestView(geolocation.position, LOCATE_ZOOM)
+    setZoomLevel(LOCATE_ZOOM)
+  }, [geolocation.status, geolocation.position])
+
+  const selectedNavigationHref = selectedLocation ? buildBaiduDirectionUrl(selectedLocation) : null
+  const locateNotice =
+    geolocation.status === 'denied'
+      ? '未获取定位授权：正在显示默认区域，可点右上角「我的位置」重试；未授权也可继续只读浏览全部地点。'
+      : geolocation.status === 'unavailable'
+        ? '当前环境无法定位：正在显示默认区域，可继续只读浏览全部地点。'
+        : null
+
   const sidebar = (onClose?: () => void) => (
     <Sidebar
       locations={filteredLocations}
@@ -149,6 +189,22 @@ export function App() {
           已跳过 {warnings.length} 条未通过校验的地点数据：{warnings.join('；')}
         </div>
       ) : null}
+      {locateNotice && !locateNoticeDismissed ? (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 border-b border-cream-200 bg-cream-100 px-4 py-2 text-xs text-ink-600"
+        >
+          <span className="min-w-0">{locateNotice}</span>
+          <button
+            type="button"
+            onClick={() => setLocateNoticeDismissed(true)}
+            aria-label="关闭定位提示"
+            className="shrink-0 rounded-md px-2 py-0.5 text-ink-500 transition-colors hover:bg-cream-200 hover:text-ink-700"
+          >
+            知道了
+          </button>
+        </div>
+      ) : null}
 
       <main className="relative min-h-0 flex-1">
         <MapView
@@ -157,11 +213,22 @@ export function App() {
           selectedLocationId={selectedLocationId}
           onSelectLocation={handleSelectLocation}
           focusRequest={focusRequest}
-          userLocation={null}
+          viewRequest={viewRequest}
+          userLocation={geolocation.position}
           zoomLevel={zoomLevel}
           onZoomLevelChange={setZoomLevel}
           onMapReady={() => setMapState({ status: 'ready' })}
           onMapError={(error) => setMapState({ status: 'error', error })}
+        />
+
+        {/* 地图浮层控件：右上定位/回到默认视野，左下百度地图路线规划。 */}
+        <MapControls
+          onLocate={handleLocate}
+          locating={geolocation.status === 'locating'}
+          onResetView={handleResetView}
+          navigationHref={selectedNavigationHref}
+          offsetRightRem={isDesktop && detailOpen && selectedLocation ? 20.75 : 0.75}
+          offsetLeftRem={isDesktop && sidebarOpen ? 19.5 : 0.75}
         />
 
         {/* 左侧缩放浮标：侧栏展开时右移让位，不影响地图尺寸。 */}

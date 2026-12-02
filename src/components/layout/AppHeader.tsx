@@ -59,8 +59,8 @@ export function AppHeader({
             </svg>
           </button>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold text-ink-900 sm:text-lg">武汉外景取景参考地图</h1>
-            <p className="hidden truncate text-xs text-ink-500 sm:block">整理与浏览武汉的取景地点、参考图片与现场说明</p>
+            <h1 className="truncate text-base font-semibold text-ink-900 sm:text-lg">外景取景参考地图</h1>
+            <p className="hidden truncate text-xs text-ink-500 sm:block">整理与浏览取景地点、参考图片与现场说明</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">

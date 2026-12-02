@@ -108,6 +108,7 @@ export function MapView({
   selectedLocationId,
   onSelectLocation,
   focusRequest = null,
+  viewRequest = null,
   userLocation = null,
   zoomLevel,
   onZoomLevelChange,
@@ -202,6 +203,24 @@ export function MapView({
       cancelAnimationFrame(frame)
     }
   }, [focusRequest])
+
+  // 改变默认视野（定位跟随 / 回到默认视野）：平移到目标中心并设置缩放。
+  // 与聚焦一样等两帧，避免与地图初始化、标记同步发生竞态。
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || stateRef.current.status !== 'ready' || !viewRequest) {
+      return
+    }
+    let frame = 0
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        map.setZoomAndCenter(viewRequest.zoom, toAMapPosition({ lat: viewRequest.lat, lng: viewRequest.lng }), false, 400)
+      })
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+    }
+  }, [viewRequest])
 
   // 用户定位点：数据变化时同步标记位置，不重建地图。
   useEffect(() => {
@@ -360,7 +379,7 @@ export function MapView({
       <div className="relative h-full w-full overflow-hidden rounded-xl border border-cream-300 bg-cream-100">
         {/* 注意：高德会复用该容器并附加 .amap-container 样式（position: relative），
             因此容器必须是占据正常文档流且高度确定，不能用 absolute inset-0。 */}
-        <div ref={containerRef} className="h-full w-full" aria-label="武汉取景地点地图" />
+        <div ref={containerRef} className="h-full w-full" aria-label="取景地点地图" />
         {state.status !== 'ready' ? (
           <div
             role={state.status === 'error' ? 'alert' : 'status'}

@@ -1,15 +1,18 @@
 import type { LatLng } from '../../lib/geo'
 
 /**
- * 地图初始视野。
+ * 地图默认视野（未授权定位时的回退中心）。
  *
- * 阶段 1 使用武汉市中心附近的占位视野；阶段 2 接入地点数据后，
- * 应改为根据全部地点计算合适视野，且坐标需用高德坐标拾取器核实。
+ * 当前示例数据取自示例城市，因此默认中心取该城市中心附近（坐标需用高德坐标拾取器核实）。
+ * 定位成功后会由 App 通过 ViewRequest 把视野移到用户位置。
  */
 export const DEFAULT_MAP_CENTER: LatLng = { lat: 30.5928, lng: 114.3055 }
 
 /** 初始缩放级别（城市级视野）。 */
 export const DEFAULT_MAP_ZOOM = 12
+
+/** 定位成功后跟随到用户位置的缩放级别（比默认视野更近，便于查看周边点位）。 */
+export const LOCATE_ZOOM = DEFAULT_MAP_ZOOM + 2
 
 /** 聚焦单个地点时的缩放级别（idea.md 模式一/二：放大地图）。 */
 export const FOCUS_ZOOM = 15

@@ -1,10 +1,10 @@
 [
   {
-    "id": "wuhan-sample-huanghelou",
+    "id": "sample-huanghelou",
     "name": "【示例】黄鹤楼·江景",
-    "customName": "武汉地标·黄鹤楼",
+    "customName": "地标·黄鹤楼",
     "coordinates": { "lat": 30.54461, "lng": 114.30253 },
-    "description": "示例占位记录：黄鹤楼西门一带可拍长江与武汉长江大桥同框，登楼视角适合日落与夜景。正式使用前请替换为实际踩点内容与真实照片。",
+    "description": "示例占位记录：黄鹤楼西门一带可拍长江与长江大桥同框，登楼视角适合日落与夜景。正式使用前请替换为实际踩点内容与真实照片。",
     "tags": ["江景", "历史建筑", "夜景"],
     "images": [
       {
@@ -22,7 +22,7 @@
     }
   },
   {
-    "id": "wuhan-sample-hankou-jiangtan",
+    "id": "sample-hankou-jiangtan",
     "name": "【示例】汉口江滩",
     "coordinates": { "lat": 30.5844, "lng": 114.296 },
     "description": "示例占位记录：江滩沿线视野开阔，适合拍江面、对岸天际线与夜景灯光。正式使用前请替换为实际踩点内容。",
@@ -30,7 +30,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-wuchang-jiangtan",
+    "id": "sample-wuchang-jiangtan",
     "name": "【示例】武昌江滩",
     "coordinates": { "lat": 30.5568, "lng": 114.3092 },
     "description": "示例占位记录：武昌江滩可拍长江大桥、江面日落与对岸楼群，傍晚光线柔和。正式使用前请替换为实际踩点内容。",
@@ -44,15 +44,15 @@
     ]
   },
   {
-    "id": "wuhan-sample-yangtze-bridge",
-    "name": "【示例】武汉长江大桥",
+    "id": "sample-yangtze-bridge",
+    "name": "【示例】长江大桥",
     "coordinates": { "lat": 30.5527, "lng": 114.3015 },
     "description": "示例占位记录：桥上桥下均可取景，桥头堡与钢桁架是常见拍摄主体。正式使用前请替换为实际踩点内容。",
     "tags": ["江景", "桥梁", "历史建筑"],
     "images": []
   },
   {
-    "id": "wuhan-sample-qingchuange",
+    "id": "sample-qingchuange",
     "name": "【示例】晴川阁",
     "coordinates": { "lat": 30.5493, "lng": 114.29 },
     "description": "示例占位记录：晴川阁与江对岸楼群同框，适合中景与建筑细节。正式使用前请替换为实际踩点内容。",
@@ -60,7 +60,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-yingwuzhou-bridge",
+    "id": "sample-yingwuzhou-bridge",
     "name": "【示例】鹦鹉洲长江大桥",
     "coordinates": { "lat": 30.5409, "lng": 114.2822 },
     "description": "示例占位记录：橘红色桥身是地标元素，江边可拍桥体与江面倒影。正式使用前请替换为实际踩点内容。",
@@ -68,7 +68,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-donghu",
+    "id": "sample-donghu",
     "name": "【示例】东湖听涛",
     "coordinates": { "lat": 30.5596, "lng": 114.3698 },
     "description": "示例占位记录：听涛景区沿湖步道适合晨雾与倒影，湖面开阔。正式使用前请替换为实际踩点内容。",
@@ -76,7 +76,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-moshan",
+    "id": "sample-moshan",
     "name": "【示例】东湖磨山",
     "coordinates": { "lat": 30.5448, "lng": 114.4127 },
     "description": "示例占位记录：磨山可俯瞰东湖，春季樱园与湖畔坡地是常见取景点。正式使用前请替换为实际踩点内容。",
@@ -91,7 +91,7 @@
     "routeGuide": "示例路线：东湖绿道骑行至磨山北门，园内部分区域对车辆限行，具体以现场公告为准。"
   },
   {
-    "id": "wuhan-sample-shahu",
+    "id": "sample-shahu",
     "name": "【示例】沙湖公园",
     "coordinates": { "lat": 30.5569, "lng": 114.3384 },
     "description": "示例占位记录：沙湖公园临湖栈道适合傍晚拍摄水面与城市轮廓。正式使用前请替换为实际踩点内容。",
@@ -99,7 +99,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-jinyinhu",
+    "id": "sample-jinyinhu",
     "name": "【示例】金银湖湿地公园",
     "coordinates": { "lat": 30.6322, "lng": 114.2116 },
     "description": "示例占位记录：湿地公园芦苇与水鸟是常见题材，适合多云天气的柔光。正式使用前请替换为实际踩点内容。",
@@ -107,7 +107,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-jianghanlu",
+    "id": "sample-jianghanlu",
     "name": "【示例】江汉路步行街",
     "coordinates": { "lat": 30.5802, "lng": 114.2891 },
     "description": "示例占位记录：步行街骑楼与夜间霓虹适合街拍，人流较大建议避开节假日。正式使用前请替换为实际踩点内容。",
@@ -115,7 +115,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-chuhehanjie",
+    "id": "sample-chuhehanjie",
     "name": "【示例】楚河汉街",
     "coordinates": { "lat": 30.5561, "lng": 114.3348 },
     "description": "示例占位记录：楚河沿岸可拍桥梁、街景与夜景灯光，适合扫街。正式使用前请替换为实际踩点内容。",
@@ -128,7 +128,7 @@
     }
   },
   {
-    "id": "wuhan-sample-guanggu",
+    "id": "sample-guanggu",
     "name": "【示例】光谷步行街",
     "coordinates": { "lat": 30.5051, "lng": 114.3973 },
     "description": "示例占位记录：光谷步行街夜间灯光密集，适合城市夜景与街拍。正式使用前请替换为实际踩点内容。",
@@ -136,7 +136,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-luojia",
+    "id": "sample-luojia",
     "name": "【示例】珞珈山",
     "coordinates": { "lat": 30.539, "lng": 114.3621 },
     "description": "示例占位记录：珞珈山一带可拍校园建筑与山林小径，秋季色调丰富。正式使用前请替换为实际踩点内容。",
@@ -144,7 +144,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-guishan",
+    "id": "sample-guishan",
     "name": "【示例】龟山",
     "coordinates": { "lat": 30.5602, "lng": 114.2781 },
     "description": "示例占位记录：龟山可俯瞰长江与汉江交汇，山上步道适合中景构图。正式使用前请替换为实际踩点内容。",
@@ -152,7 +152,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-sheshan",
+    "id": "sample-sheshan",
     "name": "【示例】蛇山",
     "coordinates": { "lat": 30.5479, "lng": 114.3028 },
     "description": "示例占位记录：蛇山步道连接黄鹤楼与首义片区，林间光影适合人文题材。正式使用前请替换为实际踩点内容。",
@@ -160,7 +160,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-nanwangshan",
+    "id": "sample-nanwangshan",
     "name": "【示例】南望山",
     "coordinates": { "lat": 30.5228, "lng": 114.4092 },
     "description": "示例占位记录：南望山视野可望东湖，山林小径适合自然题材。正式使用前请替换为实际踩点内容。",
@@ -168,7 +168,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-museum",
+    "id": "sample-museum",
     "name": "【示例】湖北省博物馆",
     "coordinates": { "lat": 30.541, "lng": 114.3632 },
     "description": "示例占位记录：博物馆建筑与展陈空间可拍人文与建筑细节，入馆需预约。正式使用前请替换为实际踩点内容。",
@@ -182,7 +182,7 @@
     ]
   },
   {
-    "id": "wuhan-sample-tanhuailin",
+    "id": "sample-tanhuailin",
     "name": "【示例】昙华林",
     "coordinates": { "lat": 30.5592, "lng": 114.3172 },
     "description": "示例占位记录：老街巷与坡地建筑适合街拍与人文纪实，周末人流较多。正式使用前请替换为实际踩点内容。",
@@ -190,7 +190,7 @@
     "images": []
   },
   {
-    "id": "wuhan-sample-xinhai",
+    "id": "sample-xinhai",
     "name": "【示例】辛亥革命博物院",
     "coordinates": { "lat": 30.5422, "lng": 114.3061 },
     "description": "示例占位记录：红砖建筑与广场适合建筑与人像取景，适合晴天顺光。正式使用前请替换为实际踩点内容。",
