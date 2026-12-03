@@ -128,6 +128,7 @@ npm run preview
   - **运行时机密（Settings → Variables and Secrets）**：`AMAP_SECURITY_CODE`（Worker / Pages Function 在服务端读取，**不会进入构建产物**，勾选 secret 加密）。
   - 不要设置 `VITE_AMAP_SECURITY_CODE`（该变量只用于本地开发）。
   - SPA 回退由静态资源的 `not_found_handling: single-page-application` 处理，Workers 形态请勿提交 `public/_redirects`（会触发 `Invalid _redirects configuration` 无限循环校验失败）。旧版 Pages 入口需要该文件。
+  - 控制台里手动加的运行时变量默认会在每次 `wrangler deploy` 时被删除（wrangler 以 `wrangler.jsonc` 为变量唯一来源）。仓库已设 `"keep_vars": true` 保留；更推荐把 `VITE_*` 放构建变量、把安全密钥放 Secret（Secret 不受影响）。
 
 ### 3. 高德控制台配置
 
