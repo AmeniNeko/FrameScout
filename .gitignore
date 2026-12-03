@@ -16,6 +16,9 @@ dist-ssr
 .env.local
 .env.*.local
 
+# Cloudflare wrangler 本地状态
+.wrangler/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

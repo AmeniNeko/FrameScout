@@ -106,9 +106,40 @@ npm run preview
 
 ## 部署到 Cloudflare Pages（阶段 6）
 
-- Build command：`npm run build`
-- Build output directory：`dist`
-- 在 Cloudflare 控制台连接 GitHub 仓库并配置上述构建参数（具体界面以官方当前文档为准）。
+本项目采用「GitHub 存代码 + Cloudflare Pages 托管」：Cloudflare 从 GitHub 仓库构建，
+`functions/_AMapService/[[path]].ts` 作为高德安全密钥代理（Pages Function），
+安全密钥只存在于 Cloudflare 环境变量中，不进入前端产物。
+
+### 1. 推送到 GitHub
+
+- 在 GitHub 新建仓库（公开或私有均可），把本仓库 push 上去，默认分支 `main`。
+
+### 2. 创建 Cloudflare Pages 项目
+
+- Cloudflare 控制台 → Workers & Pages → Create → Pages → 连接 Git 仓库。
+- 构建配置：Build command `npm run build`，Build output directory `dist`。
+- 环境变量（Production 与 Preview 都建议配置）：
+  - `VITE_AMAP_KEY`：高德 Web 端（JS API）Key。构建时注入，会出现在前端，属公开信息。
+  - `AMAP_SECURITY_CODE`：高德安全密钥。由 Pages Function 在服务端读取，**不会进入构建产物**。
+  - 不要设置 `VITE_AMAP_SECURITY_CODE`（该变量只用于本地开发）。
+  - 可选：`VITE_AMAP_MAP_STYLE`（自定义地图样式分享链接或样式 ID）。
+
+### 3. 高德控制台配置
+
+- 为该 Key 配置域名白名单：`<项目名>.pages.dev`，以及将来绑定的自定义域名。
+- Key 与安全密钥必须来自同一应用。
+
+### 4. 验证
+
+- 打开 `https://<项目名>.pages.dev`，地图应正常渲染（不需要本地 `.env.local`）。
+- 打开 `https://<项目名>.pages.dev/_AMapService/` 相关请求，确认由代理函数处理、请求带 `jscode` 且前端代码中不含安全密钥。
+- 逐项验收：标记 / 侧栏 / 筛选 / 缩放 / 详情 / 移动端。
+
+### 5. 本地说明
+
+- 本地开发仍使用 `.env.local` 的 `VITE_AMAP_KEY` + `VITE_AMAP_SECURITY_CODE`。
+- `npm run build && npm run preview` 只验证静态资源；未配置密钥的生产构建会尝试同源 `/_AMapService` 代理，该代理仅存在于 Cloudflare Pages。
+
 
 ## 功能边界
 

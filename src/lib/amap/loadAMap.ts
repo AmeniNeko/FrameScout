@@ -19,8 +19,12 @@ export class AMapLoadError extends Error {
 
 /**
  * 在首次加载 SDK 前注入安全配置（必须在 load 之前执行）。
- * 优先使用生产代理地址；否则回退本地开发的安全密钥。
- * 两者都未配置时保持空闲，交由高德自身的错误提示兜底。
+ *
+ * 优先级：
+ * 1. VITE_AMAP_SERVICE_HOST：显式指定的代理地址（如自建代理）；
+ * 2. VITE_AMAP_SECURITY_CODE：仅限本地开发的明文安全密钥；
+ * 3. 生产构建默认使用同源代理 `/_AMapService`（Cloudflare Pages Function，
+ *    见 functions/_AMapService/[[path]].ts），安全密钥由服务端注入。
  */
 export function applyAMapSecurity(env: ImportMetaEnv = import.meta.env): void {
   const config: AMapSecurityConfig = {}
@@ -31,6 +35,8 @@ export function applyAMapSecurity(env: ImportMetaEnv = import.meta.env): void {
     config.serviceHost = serviceHost
   } else if (securityCode) {
     config.securityJsCode = securityCode
+  } else if (env.PROD && typeof window !== 'undefined') {
+    config.serviceHost = `${window.location.origin}/_AMapService`
   }
 
   if (Object.keys(config).length > 0) {
