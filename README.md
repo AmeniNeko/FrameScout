@@ -104,41 +104,47 @@ npm run preview
 - 导航/路线规划按用户要求不在本期实现（不提供站内导航与外部地图跳转）。
 - 定位结果只在当前页面内使用，不落盘、不上传；本项目没有账号与编辑权限体系，V1 仍为纯只读。
 
-## 部署到 Cloudflare Pages（阶段 6）
+## 部署到 Cloudflare（阶段 6）
 
-本项目采用「GitHub 存代码 + Cloudflare Pages 托管」：Cloudflare 从 GitHub 仓库构建，
-`functions/_AMapService/[[path]].ts` 作为高德安全密钥代理（Pages Function），
+本项目采用「GitHub 存代码 + Cloudflare 托管」：Cloudflare 从 GitHub 仓库构建静态站点，
+并运行一个同源 Worker（或 Pages Function）作为高德安全密钥代理；
 安全密钥只存在于 Cloudflare 环境变量中，不进入前端产物。
+
+仓库同时支持两种托管形态，按控制台入口选择即可：
+
+- **新版 Workers 流程（推荐）**：新版控制台「设置您的应用程序」会读取仓库根目录的 `wrangler.jsonc`——静态资源目录 `dist`、入口 `worker/index.ts`（`/_AMapService` 代理，其余请求交给静态资源）、构建命令 `npm run build`。
+- **旧版 Pages 流程（兼容）**：`functions/_AMapService/[[path]].ts` 作为 Pages Function 提供同一代理（与 Worker 共用 `worker/amapProxy.ts`），构建输出目录 `dist`。
 
 ### 1. 推送到 GitHub
 
-- 在 GitHub 新建仓库（公开或私有均可），把本仓库 push 上去，默认分支 `main`。
+- 仓库：`https://github.com/AmeniNeko/FrameScout`（`main` 分支）。
 
-### 2. 创建 Cloudflare Pages 项目
+### 2. 在 Cloudflare 创建项目
 
-- Cloudflare 控制台 → Workers & Pages → Create → Pages → 连接 Git 仓库。
-- 构建配置：Build command `npm run build`，Build output directory `dist`。
+- 控制台 → Workers 和 Pages → 创建 → 选择 Git 仓库，项目名建议 `framescout`。
+- 新版流程读取 `wrangler.jsonc`（构建命令 `npm run build`、静态资源 `./dist`）；若控制台未自动识别，在项目 Settings → Build 手动填 Build command `npm run build`。
 - 环境变量（Production 与 Preview 都建议配置）：
   - `VITE_AMAP_KEY`：高德 Web 端（JS API）Key。构建时注入，会出现在前端，属公开信息。
-  - `AMAP_SECURITY_CODE`：高德安全密钥。由 Pages Function 在服务端读取，**不会进入构建产物**。
+  - `AMAP_SECURITY_CODE`：高德安全密钥。由 Worker / Pages Function 在服务端读取，**不会进入构建产物**；控制台表单若没有此项，手动添加。
   - 不要设置 `VITE_AMAP_SECURITY_CODE`（该变量只用于本地开发）。
   - 可选：`VITE_AMAP_MAP_STYLE`（自定义地图样式分享链接或样式 ID）。
 
 ### 3. 高德控制台配置
 
-- 为该 Key 配置域名白名单：`<项目名>.pages.dev`，以及将来绑定的自定义域名。
+- 为该 Key 配置域名白名单：`<项目名>.<子域>.workers.dev` / `<项目名>.pages.dev`，以及将来绑定的自定义域名。
 - Key 与安全密钥必须来自同一应用。
 
 ### 4. 验证
 
-- 打开 `https://<项目名>.pages.dev`，地图应正常渲染（不需要本地 `.env.local`）。
-- 打开 `https://<项目名>.pages.dev/_AMapService/` 相关请求，确认由代理函数处理、请求带 `jscode` 且前端代码中不含安全密钥。
-- 逐项验收：标记 / 侧栏 / 筛选 / 缩放 / 详情 / 移动端。
+- 打开部署地址，地图应正常渲染（不需要本地 `.env.local`）。
+- 打开浏览器开发者工具 Network，确认 `/_AMapService/...` 请求由代理处理、带 `jscode`，且前端 JS 中不含安全密钥。
+- 逐项验收：标记 / 侧栏 / 筛选 / 缩放 / 详情 / 移动端 / 定位降级提示。
 
 ### 5. 本地说明
 
 - 本地开发仍使用 `.env.local` 的 `VITE_AMAP_KEY` + `VITE_AMAP_SECURITY_CODE`。
-- `npm run build && npm run preview` 只验证静态资源；未配置密钥的生产构建会尝试同源 `/_AMapService` 代理，该代理仅存在于 Cloudflare Pages。
+- `npm run build && npm run preview` 只验证静态资源；未配置密钥的生产构建会尝试同源 `/_AMapService` 代理，该代理只在 Cloudflare 上运行（可用 `npx wrangler dev` 本地模拟）。
+- 部署清单见 [docs/阶段6部署步骤.md](docs/阶段6部署步骤.md)。
 
 
 ## 功能边界

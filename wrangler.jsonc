@@ -1,0 +1,17 @@
+{
+  // Cloudflare Workers 部署配置：静态资源来自 Vite 构建产物 dist/，
+  // worker/index.ts 负责 /_AMapService 高德安全密钥代理。
+  // 若在控制台使用旧版 Pages 入口，则不需要本文件，改用 functions/ 目录。
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "framescout",
+  "compatibility_date": "2026-12-03",
+  "main": "worker/index.ts",
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  }
+}
