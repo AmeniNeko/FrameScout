@@ -1,14 +1,13 @@
 {
   // Cloudflare Workers 部署配置：静态资源来自 Vite 构建产物 dist/，
   // worker/index.ts 负责 /_AMapService 高德安全密钥代理。
+  // 注意：Workers Builds 的「构建命令」在 Cloudflare 控制台 Settings → Build 中设置，
+  // 这里不配置 build.command，避免部署命令再次执行 npm run build 造成重复构建。
   // 若在控制台使用旧版 Pages 入口，则不需要本文件，改用 functions/ 目录。
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "framescout",
   "compatibility_date": "2026-12-03",
   "main": "worker/index.ts",
-  "build": {
-    "command": "npm run build"
-  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

@@ -122,12 +122,12 @@ npm run preview
 ### 2. 在 Cloudflare 创建项目
 
 - 控制台 → Workers 和 Pages → 创建 → 选择 Git 仓库，项目名建议 `framescout`。
-- 新版流程读取 `wrangler.jsonc`（构建命令 `npm run build`、静态资源 `./dist`）；若控制台未自动识别，在项目 Settings → Build 手动填 Build command `npm run build`。
-- 环境变量（Production 与 Preview 都建议配置）：
-  - `VITE_AMAP_KEY`：高德 Web 端（JS API）Key。构建时注入，会出现在前端，属公开信息。
-  - `AMAP_SECURITY_CODE`：高德安全密钥。由 Worker / Pages Function 在服务端读取，**不会进入构建产物**；控制台表单若没有此项，手动添加。
+- 新版流程读取 `wrangler.jsonc`（静态资源 `./dist`、入口 `worker/index.ts`）；构建命令 `npm run build`、部署命令 `npx wrangler deploy`、预览命令默认即可（构建命令与变量在 Cloudflare Settings → Build 中配置，`wrangler.jsonc` 不写 `build.command` 以免重复构建）。
+- 变量分两类（Workers Builds 不会把运行时变量传给构建）：
+  - **构建变量（Settings → Build → Build variables and secrets）**：`VITE_AMAP_KEY`（构建时注入，会出现在前端，属公开信息）；可选 `VITE_AMAP_MAP_STYLE`（自定义地图样式分享链接或样式 ID）。
+  - **运行时机密（Settings → Variables and Secrets）**：`AMAP_SECURITY_CODE`（Worker / Pages Function 在服务端读取，**不会进入构建产物**，勾选 secret 加密）。
   - 不要设置 `VITE_AMAP_SECURITY_CODE`（该变量只用于本地开发）。
-  - 可选：`VITE_AMAP_MAP_STYLE`（自定义地图样式分享链接或样式 ID）。
+  - SPA 回退由静态资源的 `not_found_handling: single-page-application` 处理，Workers 形态请勿提交 `public/_redirects`（会触发 `Invalid _redirects configuration` 无限循环校验失败）。旧版 Pages 入口需要该文件。
 
 ### 3. 高德控制台配置
 

@@ -1,2 +1,0 @@
-# Cloudflare Pages：SPA 回退，未匹配的静态路径交给 index.html 处理。
-/* /index.html 200
